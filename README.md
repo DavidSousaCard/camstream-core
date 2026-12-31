@@ -18,9 +18,9 @@ só sockets e a biblioteca padrão.
 
 | Header | O que é |
 |---|---|
-| `camstream/protocol.hpp` | Framing CSLK (20 bytes LE), limites de payload por tipo, `HELLO` com capacidades |
+| `camstream/protocol.hpp` | Framing CSLK (20 bytes LE), limites de payload por tipo, `HELLO` com capacidades (incl. `pin` LAN opcional) |
 | `camstream/discovery.hpp` | Descoberta UDP 47810 + expiração + dispositivo manual IP:porta |
-| `camstream/link-connection.hpp` | TCP 47812: keepalive PING/PONG, reconexão, TALLY, CONFIG, STATUS |
+| `camstream/link-connection.hpp` | TCP 47812: keepalive PING/PONG, reconexão, TALLY, CONFIG, STATUS e callback `onAuthRejected` |
 | `camstream/status.hpp` | Parser `MSG_STATUS 0x33` + JSONs exatos de `MSG_CONFIG 0x32` |
 | `camstream/usb-discovery.hpp` | Celulares via cabo USB/ADB local (forward automático) |
 | `camstream/clock.hpp` | Offset/skew celular↔PC por amostras PING/PONG |
@@ -37,11 +37,13 @@ PC → celular; `MSG_STATUS 0x33` é celular → PC.
 backoff 1/2/5 s). Há teste garantindo o HELLO default idêntico.
 
 Opt-in do Bridge (não usado pelo plugin): campos aditivos no
-HELLO (`max_width`, `max_height`, `stream_epoch` — apps antigos
-ignoram chaves desconhecidas), `SO_RCVBUF` 128–256 KiB, timeout
-de 2 s sem bytes, backoff 1/2/3 s, tabela graduada de atraso
-(drop-to-IDR, KEYFRAME_REQUEST máx. 1/s, reconexão com RST
-`SO_LINGER=0`) e callback `onPlaceholder`.
+HELLO (`max_width`, `max_height`, `stream_epoch`, `pin` para
+pareamento LAN opcional — apps antigos ignoram chaves
+desconhecidas), `SO_RCVBUF` 128–256 KiB, timeout de 2 s sem
+bytes, backoff 1/2/3 s, tabela graduada de atraso (drop-to-IDR,
+KEYFRAME_REQUEST máx. 1/s, reconexão com RST `SO_LINGER=0`),
+callback `onPlaceholder` e callback `onAuthRejected` (disparado
+ao receber `BYE` com `invalid_pin`).
 
 ## Build e testes
 
