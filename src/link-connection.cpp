@@ -543,9 +543,17 @@ bool LinkConnection::connectOnce()
 		case protocol::MsgType::Pong:
 			lastPongMs_ = nowMs();
 			break;
-		case protocol::MsgType::Bye:
-			log("link: BYE recebido");
+		case protocol::MsgType::Bye: {
+			const std::string body(payload.begin(), payload.end());
+			if (body.find("invalid_pin") != std::string::npos) {
+				log("link: conexao recusada pelo celular (PIN incorreto ou ausente)");
+				if (cb.onAuthRejected)
+					cb.onAuthRejected("PIN incorreto ou ausente");
+			} else {
+				log("link: BYE recebido");
+			}
 			goto done;
+		}
 		default:
 			// Tipos futuros: pula payload (extensao sem quebrar v1).
 			break;

@@ -39,6 +39,8 @@ public:
 		// Opt-in (Bridge): sinal caiu/atrasou demais; exiba
 		// placeholder. Nunca chamado com as opcoes padrao.
 		std::function<void()> onPlaceholder;
+		// Opt-in: celular recusou conexao por PIN LAN incorreto/ausente.
+		std::function<void(const std::string &reason)> onAuthRejected;
 	};
 
 	// Opcoes de sessao. Os DEFAULTS reproduzem byte a byte o

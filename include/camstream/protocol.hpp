@@ -193,6 +193,7 @@ struct HelloCaps {
 	int maxWidth = 0;   // 0 = sem limite declarado (nao envia o campo)
 	int maxHeight = 0;
 	std::uint64_t streamEpoch = 0; // 0 = nao envia (compat. total)
+	std::string pin;               // vazio = nao envia (compat. total)
 };
 
 // JSON do HELLO. Com os defaults, o resultado e BYTE A BYTE o HELLO
@@ -227,7 +228,19 @@ inline std::string buildHello(const HelloCaps &caps)
 	if (caps.streamEpoch > 0)
 		json += ",\"stream_epoch\":" +
 			std::to_string(caps.streamEpoch);
-	json += "}}";
+	json += "}";
+	if (!caps.pin.empty()) {
+		std::string cleanPin;
+		cleanPin.reserve(caps.pin.size());
+		for (char c : caps.pin) {
+			if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
+			    (c >= 'A' && c <= 'Z') || c == '-')
+				cleanPin.push_back(c);
+		}
+		if (!cleanPin.empty())
+			json += ",\"pin\":\"" + cleanPin + "\"";
+	}
+	json += "}";
 	return json;
 }
 
